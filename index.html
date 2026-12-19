@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON ARCADE 30 — PROGRESSION EDITION</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap');
+
+    :root {
+      --bg1: #07091a;
+      --bg2: #120d2e;
+      --card: rgba(17, 24, 54, 0.72);
+      --border: rgba(129, 140, 248, 0.28);
+      --accent: #00f5d4;
+      --accent2: #7b2cbf;
+      --danger: #ff4d6d;
+      --gold: #ffd166;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; font-family: 'Outfit', 'Segoe UI', sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(123, 44, 191, 0.35), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(0, 245, 212, 0.22), transparent 40%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      background-attachment: fixed;
+    }
+
+    .app { width: 100%; max-width: 980px; }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      margin: 0;
+      font-size: 1.7rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), #a78bfa, #ff4d6d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+
+    .player-badge {
+      background: rgba(0, 245, 212, 0.12);
+      border: 1px solid rgba(0, 245, 212, 0.5);
+      color: var(--accent);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.18);
+    }
+
+    .hidden { display: none !important; }
+
+    button {
+      background: linear-gradient(135deg, #6366f1, #7b2cbf);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3);
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 245, 212, 0.3);
+      border-color: var(--accent);
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+    button.secondary { background: rgba(51, 65, 85, 0.8); box-shadow: none; }
+    button.danger { background: rgba(153, 27, 27, 0.75); box-shadow: none; }
+
+    input[type="text"], input[type="number"] {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 12px rgba(0, 245, 212, 0.25); }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 18px 0 22px;
+      text-align: left;
+    }
+    .rule-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .rule-box strong { display: block; color: var(--accent); margin-bottom: 4px; }
+    .rule-box span { color: var(--muted); font-size: 0.92rem; }
+
+    .progress-wrap { margin-top: 14px; }
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff4d6d, #7b2cbf, #00f5d4);
+      transition: width 0.4s ease;
+      box-shadow: 0 0 12px rgba(0, 245, 212, 0.6);
+    }
+
+    .tier-title {
+      margin: 22px 0 12px;
+      padding: 0 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .tier-pill {
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .tier-pill.open { color: var(--accent); border-color: rgba(0, 245, 212, 0.45); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .game-tile {
+      position: relative;
+      background: linear-gradient(160deg, rgba(30, 41, 79, 0.85), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      overflow: hidden;
+    }
+    .game-tile:hover:not(.locked) {
+      transform: translateY(-5px) scale(1.02);
+      border-color: var(--accent);
+      box-shadow: 0 12px 26px rgba(0, 245, 212, 0.2);
+    }
+    .game-tile.locked { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.8); }
+    .game-tile.won { border-color: rgba(74, 222, 128, 0.55); }
+    .game-icon { font-size: 2rem; margin-bottom: 8px; }
+    .game-name { font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
+    .game-status { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+    .game-status.won { color: #4ade80; font-weight: 600; }
+
+    #arena {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      background: radial-gradient(circle, rgba(30,27,75,0.9), rgba(7,9,26,0.95));
+      border-radius: 16px;
+      margin: 14px 0;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      box-shadow: inset 0 0 25px rgba(0, 245, 212, 0.18);
+    }
+    .target-emoji {
+      position: absolute;
+      font-size: 2.4rem;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px;
+      transition: top 0.15s linear, left 0.15s linear;
+    }
+
+    .react-box {
+      width: 100%;
+      height: 180px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      margin: 14px 0;
+      border: 2px solid rgba(255,255,255,0.2);
+      transition: background 0.12s;
+    }
+    .react-wait { background: linear-gradient(135deg, #991b1b, #dc2626); }
+    .react-go { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 0 30px rgba(16, 185, 129, 0.6); }
+
+    .choice-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0; }
+    .ttt-board {
+      display: grid;
+      grid-template-columns: repeat(3, 82px);
+      gap: 10px;
+      justify-content: center;
+      margin: 16px auto;
+    }
+    .ttt-cell {
+      width: 82px; height: 82px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      font-size: 2.3rem;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .ttt-cell:hover { border-color: var(--accent); background: rgba(30, 41, 79, 0.95); }
+
+    .odd-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 52px);
+      gap: 8px;
+      justify-content: center;
+      margin: 16px auto;
+    }
+    .odd-btn {
+      width: 52px; height: 52px;
+      padding: 0;
+      font-size: 1.55rem;
+      background: rgba(15, 23, 42, 0.9);
+      box-shadow: none;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--gold);
+      min-height: 28px;
+      margin-top: 14px;
+      text-align: center;
+    }
+    .msg.err { color: var(--danger); }
+    .msg.ok { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TAHAP 1: INPUT NAMA -->
+    <div id="login-view" class="card" style="text-align:center; max-width:480px; margin: 70px auto;">
+      <h1 class="logo" style="font-size:2.1rem; margin-bottom:8px;">NEON ARCADE 30</h1>
+      <p style="color:var(--muted); margin-bottom:20px;">
+        Masukkan nama player untuk melanjutkan ke keterangan main.
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <input type="text" id="player-name-input" placeholder="Ketik Nama Player..." maxlength="18" />
+        <button onclick="savePlayer()">Lanjut</button>
+      </div>
+    </div>
+
+    <!-- TAHAP 2: KETERANGAN MAIN -->
+    <div id="briefing-view" class="card hidden" style="text-align:center; max-width:680px; margin: 48px auto;">
+      <span class="player-badge">👤 <span id="brief-name"></span> • ⭐ <span id="brief-points">0</span> Poin</span>
+      <h1 class="logo" style="font-size:1.95rem; margin:14px 0 6px;">Keterangan Main</h1>
+      <p style="color:var(--muted); margin:0;">Baca aturan progres sebelum masuk ke daftar game.</p>
+
+      <div class="rules-grid">
+        <div class="rule-box">
+          <strong>Awal Pemain</strong>
+          <span>Nama baru mulai dari <b>0 poin</b>.</span>
+        </div>
+        <div class="rule-box">
+          <strong>Skor Kemenangan</strong>
+          <span>Menang pertama = <b>+2 poin</b>, menang ulang = <b>+1 poin</b>.</span>
+        </div>
+        <div class="rule-box">
+          <strong>Syarat Buka Tier</strong>
+          <span>Tier 2 = <b>25 poin</b>, Tier 3 = <b>60 poin</b>.</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button onclick="enterLobby()">Masuk ke Game ▶</button>
+        <button class="secondary" onclick="exitPlayer()">Ganti Nama</button>
+      </div>
+    </div>
+
+    <!-- TAHAP 3A: LOBBY -->
+    <div id="lobby-view" class="hidden">
+      <div class="card">
+        <div class="header">
+          <div>
+            <h1 class="logo">⚡ NEON ARCADE 30</h1>
+            <small id="unlock-info" style="color:var(--muted);"></small>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span class="player-badge">👤 <span id="hud-name"></span> • ⭐ <span id="hud-points">0</span> Poin</span>
+            <button class="secondary" onclick="showBriefing()">Aturan Main</button>
+            <button class="danger" onclick="resetCurrentPlayer()">Reset Poin</button>
+            <button class="secondary" onclick="exitPlayer()">🚪 Keluar / Ganti Player</button>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div id="progress-fill" class="progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div id="games-container"></div>
+    </div>
+
+    <!-- TAHAP 3B: PLAY SCREEN -->
+    <div id="play-view" class="card hidden">
+      <div class="header" style="margin-bottom:10px;">
+        <h2 id="play-title" style="margin:0; font-size:1.35rem;">Game</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="secondary" id="retry-btn">↻ Ulangi</button>
+          <button class="secondary" onclick="backToLobby()">⬅ Menu</button>
+        </div>
+      </div>
+      <p id="play-desc" style="color:var(--muted); margin-top:0;"></p>
+      <div id="play-stage"></div>
+      <div id="play-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const TIER_REQ = { 1: 0, 2: 25, 3: 60 };
+    const MAX_TARGET = 60;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(freq, dur = 0.12, type = 'sine') {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), dur * 1000);
+      } catch (e) {}
+    }
+
+    const QUIZ_BANK = {
+      1: [
+        { q: 'Jika 5 mesin membuat 5 barang dalam 5 menit, berapa menit untuk 100 mesin membuat 100 barang?', opts: ['100 menit', '5 menit', '20 menit'], ans: 1 },
+        { q: 'Apa ibu kota Provinsi Jawa Barat?', opts: ['Bogor', 'Bandung', 'Bekasi'], ans: 1 },
+        { q: 'Hewan apa yang dikenal sebagai "Raja Hutan"?', opts: ['Harimau', 'Singa', 'Macan Tutul'], ans: 1 },
+        { q: 'Bulan ke-8 dalam kalender Masehi adalah?', opts: ['Juli', 'Agustus', 'September'], ans: 1 },
+        { q: 'Ada berapa jumlah hari dalam 1 tahun kabisat?', opts: ['364 hari', '365 hari', '366 hari'], ans: 2 }
+      ],
+      2: [
+        { q: 'Planet dengan jumlah bulan terbanyak di Tata Surya saat ini?', opts: ['Jupiter', 'Saturnus', 'Uranus'], ans: 1 },
+        { q: 'Gas yang paling banyak terdapat di atmosfer Bumi adalah?', opts: ['Oksigen', 'Nitrogen', 'Karbon Dioksida'], ans: 1 },
+        { q: 'Benua terkecil di dunia adalah?', opts: ['Eropa', 'Australia', 'Antartika'], ans: 1 },
+        { q: 'Gunung tertinggi di dunia adalah?', opts: ['Kilimanjaro', 'Everest', 'Elbrus'], ans: 1 },
+        { q: 'Alat untuk mengukur suhu tubuh disebut?', opts: ['Barometer', 'Termometer', 'Speedometer'], ans: 1 }
+      ],
+      3: [
+        { q: 'Berapa hasil dari 2 + 2 × 2 - 2 ÷ 2?', opts: ['3', '5', '6'], ans: 1 },
+        { q: 'Siapa penemu lampu pijar yang paling terkenal?', opts: ['Nikola Tesla', 'Thomas Edison', 'Alexander Bell'], ans: 1 },
+        { q: 'Bahasa pemrograman yang berjalan langsung di browser adalah?', opts: ['JavaScript', 'C++', 'Pascal'], ans: 0 },
+        { q: 'Berapa sudut total dari sebuah segitiga?', opts: ['90°', '180°', '360°'], ans: 1 },
+        { q: 'Unsur kimia dengan simbol "O" adalah?', opts: ['Emas', 'Oksigen', 'Osmium'], ans: 1 }
+      ]
+    };
+
+    const GAMES = [
+      { id: 1, tier: 1, req: TIER_REQ[1], type: 'guess', icon: '🔢', name: 'Tebak 1-50 (8x)', max: 50, tries: 8, desc: 'Tebak angka rahasia 1–50 dengan 8 kali kesempatan!' },
+      { id: 2, tier: 1, req: TIER_REQ[1], type: 'rps', icon: '✂️', name: 'RPS Duel (3 Skor)', targetWins: 3, desc: 'Harus menang 3x lebih dulu dari Bot!' },
+      { id: 3, tier: 1, req: TIER_REQ[1], type: 'catch', icon: '⭐', name: 'Tangkap Bintang', target: 6, time: 14, speed: 1500, emoji: '⭐', desc: 'Tangkap 6 bintang dalam 14 detik!' },
+      { id: 4, tier: 1, req: TIER_REQ[1], type: 'math', icon: '✖️', name: 'Hitung Cepat #1', level: 1, count: 3, desc: 'Jawab 3 soal perkalian beruntun tanpa salah!' },
+      { id: 5, tier: 1, req: TIER_REQ[1], type: 'coin', icon: '🪙', name: 'Koin 2x Beruntun', streak: 2, desc: 'Tebak sisi koin dengan benar 2 kali berturut-turut!' },
+      { id: 6, tier: 1, req: TIER_REQ[1], type: 'react', icon: '🚦', name: 'Lampu Reaksi', limitMs: 650, desc: 'Tunggu lampu HIJAU, lalu klik di bawah 650 ms!' },
+      { id: 7, tier: 1, req: TIER_REQ[1], type: 'ttt', icon: '❌', name: 'Tic-Tac-Toe AI', desc: 'Kalahkan Bot pintar yang bisa memblokir langkahmu!' },
+      { id: 8, tier: 1, req: TIER_REQ[1], type: 'color', icon: '🎨', name: 'Stroop Warna', rounds: 4, desc: 'Klik WARNA TULISAN (bukan teksnya) 4x berturut!' },
+      { id: 9, tier: 1, req: TIER_REQ[1], type: 'memory', icon: '🧠', name: 'Kode 5 Digit Kilat', len: 5, showMs: 1800, desc: 'Hafal 5 angka dalam 1.8 detik lalu ketik!' },
+      { id: 10, tier: 1, req: TIER_REQ[1], type: 'quiz', icon: '❓', name: 'Kuis Logika #1', bank: 1, desc: 'Soal otomatis berganti setiap selesai main!' },
+
+      { id: 11, tier: 2, req: TIER_REQ[2], type: 'guess', icon: '🎯', name: 'Tebak 1-100 (10x)', max: 100, tries: 10, desc: 'Tebak angka 1–100 dengan 10 kali kesempatan!' },
+      { id: 12, tier: 2, req: TIER_REQ[2], type: 'catch', icon: '⚡', name: 'Tangkap Petir', target: 8, time: 14, speed: 1200, emoji: '⚡', desc: 'Klik 8 petir dalam 14 detik!' },
+      { id: 13, tier: 2, req: TIER_REQ[2], type: 'math', icon: '🧮', name: 'Matematika Campur', level: 2, count: 3, desc: 'Selesaikan 3 soal campur (×, +, -) beruntun!' },
+      { id: 14, tier: 2, req: TIER_REQ[2], type: 'memory', icon: '🔐', name: 'Kode 6 Digit', len: 6, showMs: 1600, desc: 'Hafal 6 digit angka hanya dalam 1.6 detik!' },
+      { id: 15, tier: 2, req: TIER_REQ[2], type: 'scramble', icon: '🔤', name: 'Acak Kata Sulit #1', word: 'KOMPUTER', desc: 'Susun huruf acak menjadi kata teknologi.' },
+      { id: 16, tier: 2, req: TIER_REQ[2], type: 'clicker', icon: '🔥', name: 'Klik Turbo 25x', target: 25, time: 6, desc: 'Klik tombol 25 kali dalam 6 detik!' },
+      { id: 17, tier: 2, req: TIER_REQ[2], type: 'hilo', icon: '🃏', name: 'Kartu 3x Benar', streak: 3, desc: 'Tebak Tinggi/Rendah 3 kali berturut-turut!' },
+      { id: 18, tier: 2, req: TIER_REQ[2], type: 'quiz', icon: '🌍', name: 'Kuis Sains #2', bank: 2, desc: 'Soal otomatis berganti setiap selesai main!' },
+      { id: 19, tier: 2, req: TIER_REQ[2], type: 'rps', icon: '⚔️', name: 'RPS Brutal (4 Skor)', targetWins: 4, desc: 'Kalahkan Bot 4x dalam 1 sesi!' },
+      { id: 20, tier: 2, req: TIER_REQ[2], type: 'odd', icon: '👀', name: 'Mata Elang 5x5', main: '😀', odd: '😃', desc: 'Temukan 1 emoji berbeda di grid 25 kotak!' },
+
+      { id: 21, tier: 3, req: TIER_REQ[3], type: 'guess', icon: '💎', name: 'Tebak 1-200 (11x)', max: 200, tries: 11, desc: 'Tebak angka 1–200 dengan 11 kali kesempatan!' },
+      { id: 22, tier: 3, req: TIER_REQ[3], type: 'catch', icon: '🚀', name: 'Tangkap Roket', target: 10, time: 14, speed: 1000, emoji: '🚀', desc: 'Klik 10 roket dalam 14 detik!' },
+      { id: 23, tier: 3, req: TIER_REQ[3], type: 'math', icon: '👑', name: 'Master Hitung', level: 3, count: 4, desc: 'Jawab 4 soal sulit beruntun tanpa salah!' },
+      { id: 24, tier: 3, req: TIER_REQ[3], type: 'memory', icon: '🛡️', name: 'Brankas 7 Digit', len: 7, showMs: 1500, desc: 'Hafal 7 angka rahasia dalam 1.5 detik!' },
+      { id: 25, tier: 3, req: TIER_REQ[3], type: 'scramble', icon: '🦅', name: 'Acak Kata Sulit #2', word: 'INDONESIA', desc: 'Susun huruf acak ini menjadi satu kata.' },
+      { id: 26, tier: 3, req: TIER_REQ[3], type: 'clicker', icon: '💥', name: 'Klik Dewa 32x', target: 32, time: 6, desc: 'Klik 32 kali dalam 6 detik!' },
+      { id: 27, tier: 3, req: TIER_REQ[3], type: 'odd', icon: '😼', name: 'Ilusi Kucing', main: '😺', odd: '😸', desc: 'Grid 5x5 super mirip! Cari yang beda.' },
+      { id: 28, tier: 3, req: TIER_REQ[3], type: 'quiz', icon: '🏆', name: 'Kuis Final', bank: 3, desc: 'Soal otomatis berganti setiap selesai main!' },
+      { id: 29, tier: 3, req: TIER_REQ[3], type: 'react', icon: '⚡', name: 'Reaksi Kilat Bos', limitMs: 420, desc: 'Klik saat lampu HIJAU di bawah 420 ms!' },
+      { id: 30, tier: 3, req: TIER_REQ[3], type: 'ttt', icon: '👑', name: 'Boss Tic-Tac-Toe', desc: 'Tumbangkan AI di panggung terakhir!' }
+    ];
+
+    const STORAGE_KEY = 'neon_arcade30_profiles_v2';
+    let profiles = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    let currentName = '';
+    let quizIndex = { 1: 0, 2: 0, 3: 0 };
+    let activeTimers = [];
+
+    function getState() {
+      if (!profiles[currentName]) {
+        profiles[currentName] = { points: 0, wonIds: [] };
+      }
+      return profiles[currentName];
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+    }
+
+    function clearTimers() {
+      activeTimers.forEach(t => { clearInterval(t); clearTimeout(t); });
+      activeTimers = [];
+    }
+
+    function setMsg(el, text, kind = '') {
+      el.textContent = text;
+      el.className = 'msg ' + kind;
+    }
+
+    function addWin(g, msgEl, text) {
+      const st = getState();
+      const firstTime = !st.wonIds.includes(g.id);
+      const gain = firstTime ? 2 : 1;
+      beep(660, 0.12); setTimeout(() => beep(880, 0.18), 110);
+      st.points += gain;
+      if (firstTime) st.wonIds.push(g.id);
+      persist();
+      const label = firstTime ? `+${gain} Poin (Pertama Kali!)` : `+${gain} Poin (Ulang)`;
+      setMsg(msgEl, `${text}  •  ${label} (Total: ${st.points})`, 'ok');
+    }
+
+    function init() {
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    function savePlayer() {
+      const val = document.getElementById('player-name-input').value.trim();
+      if (!val) return alert('Isi nama dulu ya!');
+      currentName = val;
+      getState();
+      persist();
+      showBriefing();
+    }
+
+    function showBriefing() {
+      clearTimers();
+      const st = getState();
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('lobby-view').classList.add('hidden');
+      document.getElementById('play-view').classList.add('hidden');
+      document.getElementById('brief-name').textContent = currentName;
+      document.getElementById('brief-points').textContent = st.points;
+      document.getElementById('briefing-view').classList.remove('hidden');
+    }
+
+    function enterLobby() {
+      showLobby();
+    }
+
+    function exitPlayer() {
+      clearTimers();
+      currentName = '';
+      document.getElementById('briefing-view').classList.add('hidden');
+      document.getElementById('lobby-view').classList.add('hidden');
+      document.getElementById('play-view').classList.add('hidden');
+      document.getElementById('player-name-input').value = '';
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('player-name-input').focus();
+    }
+
+    function resetCurrentPlayer() {
+      if (!currentName) return;
+      if (!confirm(`Reset poin ${currentName} menjadi 0 dan kunci ulang Tier 2 & 3?`)) return;
+      profiles[currentName] = { points: 0, wonIds: [] };
+      persist();
+      showLobby();
+    }
+
+    function backToLobby() { showLobby(); }
+
+    function showLobby() {
+      clearTimers();
+      const st = getState();
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('briefing-view').classList.add('hidden');
+      document.getElementById('play-view').classList.add('hidden');
+      document.getElementById('lobby-view').classList.remove('hidden');
+
+      document.getElementById('hud-name').textContent = currentName;
+      document.getElementById('hud-points').textContent = st.points;
+      document.getElementById('progress-fill').style.width = Math.min(100, (st.points / MAX_TARGET) * 100) + '%';
+
+      const info = document.getElementById('unlock-info');
+      if (st.points < TIER_REQ[2]) info.textContent = `Butuh ${TIER_REQ[2] - st.points} poin lagi untuk membuka Tier 2 (Game 11–20)`;
+      else if (st.points < TIER_REQ[3]) info.textContent = `Butuh ${TIER_REQ[3] - st.points} poin lagi untuk membuka Tier 3 (Game 21–30)`;
+      else info.textContent = `🔥 Semua 30 Game sudah terbuka!`;
+
+      const container = document.getElementById('games-container');
+      container.innerHTML = '';
+
+      [1, 2, 3].forEach(tier => {
+        const tierGames = GAMES.filter(g => g.tier === tier);
+        const req = TIER_REQ[tier];
+        const unlocked = st.points >= req;
+
+        const title = document.createElement('div');
+        title.className = 'tier-title';
+        title.innerHTML = `<span><b>Tier ${tier}</b> — Game ${tierGames[0].id}–${tierGames[9].id}</span><span class="tier-pill ${unlocked ? 'open' : ''}">${unlocked ? '🔓 TERBUKA' : '🔒 ' + req + ' POIN'}</span>`;
+        container.appendChild(title);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+
+        tierGames.forEach(g => {
+          const won = st.wonIds.includes(g.id);
+          const tile = document.createElement('div');
+          tile.className = 'game-tile' + (unlocked ? '' : ' locked') + (won ? ' won' : '');
+          tile.innerHTML = `
+            <div class="game-icon">${unlocked ? g.icon : '🔒'}</div>
+            <div class="game-name">${g.id}. ${g.name}</div>
+            <div class="game-status ${won ? 'won' : ''}">${won ? '✅ Ditaklukkan (+1)' : (unlocked ? 'Siap Tantang (+2)' : 'Terkunci')}</div>
+          `;
+          if (unlocked) tile.onclick = () => openGame(g);
+          grid.appendChild(tile);
+        });
+        container.appendChild(grid);
+      });
+    }
+
+    function openGame(g) {
+      clearTimers();
+      document.getElementById('lobby-view').classList.add('hidden');
+      document.getElementById('play-view').classList.remove('hidden');
+      document.getElementById('play-title').textContent = `${g.icon} #${g.id} ${g.name}`;
+      document.getElementById('play-desc').textContent = g.desc;
+      document.getElementById('retry-btn').onclick = () => openGame(g);
+
+      const stage = document.getElementById('play-stage');
+      const msg = document.getElementById('play-msg');
+      stage.innerHTML = '';
+      setMsg(msg, '');
+
+      if (g.type === 'guess') {
+        const secret = Math.floor(Math.random() * g.max) + 1;
+        let left = g.tries;
+        stage.innerHTML = `<div class="stats-bar"><span>Sisa Percobaan: <b id="g-left">${left}</b></span></div><div style="text-align:center;"><input type="number" id="g-in" min="1" max="${g.max}" placeholder="1-${g.max}" /> <button id="g-btn">Tebak</button></div>`;
+        document.getElementById('g-btn').onclick = () => {
+          const v = parseInt(document.getElementById('g-in').value);
+          if (isNaN(v)) return;
+          left--;
+          document.getElementById('g-left').textContent = left;
+          if (v === secret) {
+            document.getElementById('g-btn').disabled = true;
+            addWin(g, msg, `🎉 Tepat! Angkanya ${secret}.`);
+          } else if (left <= 0) {
+            beep(220, 0.25, 'sawtooth');
+            document.getElementById('g-btn').disabled = true;
+            setMsg(msg, `💀 Kesempatan habis! Angka rahasia: ${secret}. Klik Ulangi!`, 'err');
+          } else {
+            beep(320, 0.08);
+            setMsg(msg, v < secret ? '📉 Terlalu kecil!' : '📈 Terlalu besar!');
+          }
+        };
+      }
+      else if (g.type === 'rps') {
+        let pW = 0, bW = 0;
+        stage.innerHTML = `<div class="stats-bar"><span>Kamu: <b id="rp-p">0</b>/${g.targetWins}</span><span>Bot: <b id="rp-b">0</b>/${g.targetWins}</span></div><div class="choice-row"><button data-c="Batu">🪨 Batu</button><button data-c="Gunting">✂️ Gunting</button><button data-c="Kertas">📄 Kertas</button></div>`;
+        stage.querySelectorAll('button').forEach(b => b.onclick = () => {
+          if (pW >= g.targetWins || bW >= g.targetWins) return;
+          const p = b.dataset.c;
+          const bot = ['Batu', 'Gunting', 'Kertas'][Math.floor(Math.random() * 3)];
+          if (p === bot) { setMsg(msg, `Seri! Bot juga ${bot}.`); return; }
+          if ((p==='Batu'&&bot==='Gunting')||(p==='Gunting'&&bot==='Kertas')||(p==='Kertas'&&bot==='Batu')) {
+            pW++; beep(520, 0.08); setMsg(msg, `Menang ronde! Bot pilih ${bot}.`);
+          } else {
+            bW++; beep(260, 0.1, 'sawtooth'); setMsg(msg, `Kalah ronde! Bot pilih ${bot}.`, 'err');
+          }
+          document.getElementById('rp-p').textContent = pW;
+          document.getElementById('rp-b').textContent = bW;
+          if (pW >= g.targetWins) addWin(g, msg, '🎉 Kamu mendominasi Bot!');
+          else if (bW >= g.targetWins) setMsg(msg, '💀 Bot menang duluan! Klik Ulangi.', 'err');
+        });
+      }
+      else if (g.type === 'catch') {
+        let count = 0, time = g.time, over = false;
+        stage.innerHTML = `<div class="stats-bar"><span>Skor: <b id="c-cnt">0</b>/${g.target}</span><span>Waktu: <b id="c-tm">${time}</b>d</span></div><div id="arena"><div id="tgt" class="target-emoji" style="top:90px;left:140px;">${g.emoji}</div></div>`;
+        const arena = document.getElementById('arena');
+        const tgt = document.getElementById('tgt');
+        const move = () => {
+          tgt.style.left = Math.floor(Math.random() * Math.max(40, arena.clientWidth - 60)) + 'px';
+          tgt.style.top = Math.floor(Math.random() * Math.max(40, arena.clientHeight - 60)) + 'px';
+        };
+        const mover = setInterval(() => { if (!over) move(); }, g.speed);
+        const timer = setInterval(() => {
+          time--;
+          document.getElementById('c-tm').textContent = time;
+          if (time <= 0) {
+            over = true; clearTimers();
+            if (count < g.target) { beep(200, 0.25, 'sawtooth'); setMsg(msg, '⏰ Waktu habis! Klik Ulangi untuk coba lagi.', 'err'); }
+          }
+        }, 1000);
+        activeTimers.push(mover, timer);
+        tgt.onclick = () => {
+          if (over) return;
+          count++; beep(600, 0.06);
+          document.getElementById('c-cnt').textContent = count;
+          if (count >= g.target) { over = true; clearTimers(); addWin(g, msg, '🎉 Mantap! Semua tertangkap!'); }
+          else move();
+        };
+      }
+      else if (g.type === 'math') {
+        let streak = 0;
+        const makeQ = () => {
+          const a = Math.floor(Math.random() * (g.level === 1 ? 12 : 15)) + 3;
+          const b = Math.floor(Math.random() * 11) + 3;
+          const c = Math.floor(Math.random() * 15) + 2;
+          let txt = `${a} × ${b}`, ans = a * b;
+          if (g.level === 2) { txt = `${a} × ${b} - ${c}`; ans = a * b - c; }
+          if (g.level === 3) { txt = `${a} × ${b} + ${c} × 2`; ans = a * b + c * 2; }
+          stage.innerHTML = `<div class="stats-bar"><span>Soal: ${streak + 1}/${g.count}</span></div><div style="text-align:center;"><h2 style="font-size:2rem;margin:10px 0;">${txt} = ?</h2><input type="number" id="m-in" placeholder="Jawaban" /> <button id="m-btn">Cek</button></div>`;
+          document.getElementById('m-btn').onclick = () => {
+            if (parseInt(document.getElementById('m-in').value) === ans) {
+              streak++; beep(580, 0.08);
+              if (streak >= g.count) { document.getElementById('m-btn').disabled = true; addWin(g, msg, '🎉 Otak kalkulator!'); }
+              else { setMsg(msg, 'Benar! Lanjut soal berikutnya.', 'ok'); makeQ(); }
+            } else {
+              beep(220, 0.2, 'sawtooth'); document.getElementById('m-btn').disabled = true;
+              setMsg(msg, `💀 Salah! Harusnya ${ans}. Klik Ulangi.`, 'err');
+            }
+          };
+        };
+        makeQ();
+      }
+      else if (g.type === 'coin') {
+        let st = 0;
+        stage.innerHTML = `<div class="stats-bar"><span>Streak: <b id="cs">0</b>/${g.streak}</span></div><div class="choice-row"><button id="c-h">👑 Gambar</button><button id="c-t">🔢 Angka</button></div>`;
+        const flip = (pick) => {
+          const res = Math.random() < 0.5 ? 'Gambar' : 'Angka';
+          if (pick === res) {
+            st++; beep(560, 0.08); document.getElementById('cs').textContent = st;
+            if (st >= g.streak) addWin(g, msg, `🎉 Hoki dewa! Keluar ${res}.`);
+            else setMsg(msg, `Benar (${res})! Lanjut ${g.streak - st}x lagi.`, 'ok');
+          } else {
+            st = 0; beep(240, 0.15, 'sawtooth'); document.getElementById('cs').textContent = st;
+            setMsg(msg, `Putus! Keluar ${res}. Streak reset ke 0.`, 'err');
+          }
+        };
+        document.getElementById('c-h').onclick = () => flip('Gambar');
+        document.getElementById('c-t').onclick = () => flip('Angka');
+      }
+      else if (g.type === 'react') {
+        let phase = 'waiting', startTime = 0;
+        stage.innerHTML = `<div class="stats-bar"><span>Target: less than ${g.limitMs} ms</span></div><div id="r-box" class="react-box react-wait">TUNGGU HIJAU...</div>`;
+        const box = document.getElementById('r-box');
+        const delay = Math.floor(Math.random() * 2500) + 1500;
+        const tm = setTimeout(() => {
+          phase = 'ready'; startTime = performance.now();
+          box.className = 'react-box react-go'; box.textContent = 'KLIK SEKARANG!'; beep(700, 0.06);
+        }, delay);
+        activeTimers.push(tm);
+        box.onclick = () => {
+          if (phase === 'done') return;
+          if (phase === 'waiting') {
+            clearTimers(); phase = 'done'; beep(200, 0.2, 'sawtooth');
+            box.textContent = 'TERLALU CEPAT!'; setMsg(msg, '💀 Belum hijau sudah diklik! Klik Ulangi.', 'err');
+          } else {
+            const diff = Math.round(performance.now() - startTime);
+            phase = 'done'; box.textContent = `${diff} ms`;
+            if (diff <= g.limitMs) addWin(g, msg, `⚡ Refleks mantap! (${diff} ms)`);
+            else { beep(220, 0.2, 'sawtooth'); setMsg(msg, `Terlalu lambat (${diff} ms, target ≤ ${g.limitMs} ms). Klik Ulangi!`, 'err'); }
+          }
+        };
+      }
+      else if (g.type === 'ttt') {
+        let board = Array(9).fill(''), over = false;
+        const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        const checkWin = (s) => lines.some(l => l.every(i => board[i] === s));
+        const findMove = (sym) => {
+          for (const l of lines) {
+            const vals = l.map(i => board[i]);
+            if (vals.filter(v => v === sym).length === 2 && vals.includes('')) return l[vals.indexOf('')];
+          }
+          return -1;
+        };
+        stage.innerHTML = `<div class="ttt-board" id="ttt"></div>`;
+        const el = document.getElementById('ttt');
+        const render = () => {
+          el.innerHTML = '';
+          board.forEach((v, i) => {
+            const c = document.createElement('div');
+            c.className = 'ttt-cell'; c.style.color = v === 'X' ? '#00f5d4' : '#ff4d6d'; c.textContent = v;
+            c.onclick = () => {
+              if (over || board[i]) return;
+              board[i] = 'X'; beep(500, 0.05);
+              if (checkWin('X')) { over = true; render(); addWin(g, msg, '🎉 Kamu menaklukkan AI!'); return; }
+              const empty = board.map((x, idx) => x === '' ? idx : -1).filter(x => x !== -1);
+              if (!empty.length) { over = true; render(); setMsg(msg, 'Seri! Klik Ulangi.'); return; }
+              let ai = findMove('O');
+              if (ai === -1) ai = findMove('X');
+              if (ai === -1 && board[4] === '') ai = 4;
+              if (ai === -1) ai = empty[Math.floor(Math.random() * empty.length)];
+              board[ai] = 'O';
+              if (checkWin('O')) { over = true; render(); beep(200, 0.25, 'sawtooth'); setMsg(msg, '💀 AI menang! Klik Ulangi.', 'err'); return; }
+              render();
+            };
+            el.appendChild(c);
+          });
+        };
+        render();
+      }
+      else if (g.type === 'color') {
+        const colors = [{n:'MERAH',c:'#ff4d6d'},{n:'BIRU',c:'#38bdf8'},{n:'HIJAU',c:'#4ade80'},{n:'KUNING',c:'#ffd166'}];
+        let done = 0;
+        const nextRound = () => {
+          const textCol = colors[Math.floor(Math.random() * colors.length)];
+          const realCol = colors[Math.floor(Math.random() * colors.length)];
+          stage.innerHTML = `<div class="stats-bar"><span>Ronde: ${done + 1}/${g.rounds}</span></div><h2 style="text-align:center;font-size:2.3rem;color:${realCol.c};margin:12px 0;">${textCol.n}</h2><div class="choice-row" id="col-row"></div>`;
+          const row = document.getElementById('col-row');
+          colors.forEach(col => {
+            const b = document.createElement('button');
+            b.textContent = col.n;
+            b.onclick = () => {
+              if (col.n === realCol.n) {
+                done++; beep(600, 0.07);
+                if (done >= g.rounds) addWin(g, msg, '🎉 Fokus luar biasa!');
+                else nextRound();
+              } else {
+                done = 0; beep(220, 0.18, 'sawtooth');
+                setMsg(msg, '💀 Salah! Harusnya klik warna TULISANNYA. Reset!', 'err'); nextRound();
+              }
+            };
+            row.appendChild(b);
+          });
+        };
+        nextRound();
+      }
+      else if (g.type === 'memory') {
+        let code = '';
+        for (let i = 0; i < g.len; i++) code += Math.floor(Math.random() * 10);
+        stage.innerHTML = `<div style="text-align:center;"><h2 id="mem-show" style="letter-spacing:8px;font-size:2.2rem;color:var(--accent);">${code}</h2><div id="mem-in-wrap" class="hidden"><input type="text" id="mem-in" placeholder="Ketik ${g.len} angka..." /> <button id="mem-btn">Cek</button></div></div>`;
+        const t = setTimeout(() => {
+          const s = document.getElementById('mem-show'); const w = document.getElementById('mem-in-wrap');
+          if (s && w) { s.textContent = '•'.repeat(g.len); w.classList.remove('hidden'); }
+        }, g.showMs);
+        activeTimers.push(t);
+        document.getElementById('mem-btn').onclick = () => {
+          if (document.getElementById('mem-in').value.trim() === code) {
+            document.getElementById('mem-btn').disabled = true; addWin(g, msg, `🎉 Ingatan fotografis! (${code})`);
+          } else {
+            beep(220, 0.2, 'sawtooth'); document.getElementById('mem-btn').disabled = true;
+            setMsg(msg, `💀 Salah! Kodenya ${code}. Klik Ulangi.`, 'err');
+          }
+        };
+      }
+      else if (g.type === 'quiz') {
+        const list = QUIZ_BANK[g.bank];
+        const qObj = list[quizIndex[g.bank] % list.length];
+        quizIndex[g.bank] += 1;
+        stage.innerHTML = `<h3 style="text-align:center;line-height:1.4;">${qObj.q}</h3><div class="choice-row" id="qz-row"></div>`;
+        const row = document.getElementById('qz-row');
+        qObj.opts.forEach((o, idx) => {
+          const b = document.createElement('button');
+          b.textContent = o;
+          b.onclick = () => {
+            row.querySelectorAll('button').forEach(x => x.disabled = true);
+            if (idx === qObj.ans) addWin(g, msg, '🎉 Cerdas! Klik Ulangi untuk soal baru.');
+            else { beep(220, 0.2, 'sawtooth'); setMsg(msg, '💀 Salah! Klik Ulangi untuk pertanyaan baru.', 'err'); }
+          };
+          row.appendChild(b);
+        });
+      }
+      else if (g.type === 'scramble') {
+        const shuffled = g.word.split('').sort(() => Math.random() - 0.5).join('  ');
+        stage.innerHTML = `<div style="text-align:center;"><h2 style="letter-spacing:4px;color:var(--accent);">${shuffled}</h2><input type="text" id="sc-in" placeholder="Jawaban..." /> <button id="sc-btn">Cek</button></div>`;
+        document.getElementById('sc-btn').onclick = () => {
+          if (document.getElementById('sc-in').value.trim().toUpperCase() === g.word) {
+            document.getElementById('sc-btn').disabled = true; addWin(g, msg, `🎉 Benar! (${g.word})`);
+          } else { beep(240, 0.12, 'sawtooth'); setMsg(msg, 'Masih salah, coba susun lagi!', 'err'); }
+        };
+      }
+      else if (g.type === 'clicker') {
+        let count = 0, time = g.time, started = false;
+        stage.innerHTML = `<div class="stats-bar"><span>Klik: <b id="cl-c">0</b>/${g.target}</span><span>Waktu: <b id="cl-t">${time}</b>d</span></div><div style="text-align:center;"><button id="cl-btn" style="padding:20px 42px; font-size:1.25rem;">KLIK CEPAT!</button></div>`;
+        document.getElementById('cl-btn').onclick = () => {
+          if (!started) {
+            started = true;
+            const tm = setInterval(() => {
+              time--; document.getElementById('cl-t').textContent = time;
+              if (time <= 0) { clearTimers(); if (count < g.target) { beep(220, 0.2, 'sawtooth'); setMsg(msg, '⏰ Kurang cepat! Klik Ulangi.', 'err'); } }
+            }, 1000);
+            activeTimers.push(tm);
+          }
+          if (time <= 0 || count >= g.target) return;
+          count++; beep(400 + count * 12, 0.03); document.getElementById('cl-c').textContent = count;
+          if (count >= g.target) { clearTimers(); addWin(g, msg, '🎉 Jari kilat!'); }
+        };
+      }
+      else if (g.type === 'hilo') {
+        let cur = Math.floor(Math.random() * 11) + 2, st = 0;
+        const draw = () => {
+          stage.innerHTML = `<div class="stats-bar"><span>Streak: <b>${st}</b>/${g.streak}</span></div><div style="text-align:center;"><h2 style="font-size:2.4rem;margin:8px 0;">🃏 ${cur}</h2><div class="choice-row"><button id="hl-hi">⬆️ Lebih Tinggi</button><button id="hl-lo">⬇️ Lebih Rendah</button></div></div>`;
+          const go = (hi) => {
+            const nxt = Math.floor(Math.random() * 13) + 1;
+            if ((hi && nxt > cur) || (!hi && nxt < cur)) {
+              st++; cur = nxt; beep(580, 0.08);
+              if (st >= g.streak) addWin(g, msg, `🎉 Mantap! Kartu ${nxt}.`);
+              else { setMsg(msg, `Benar! Kartu berikutnya ${nxt}.`, 'ok'); draw(); }
+            } else if (nxt === cur) { setMsg(msg, `Seri (${nxt})! Lanjut.`); draw(); }
+            else {
+              beep(220, 0.2, 'sawtooth'); setMsg(msg, `💀 Kalah! Kartunya ${nxt}. Klik Ulangi.`, 'err');
+              stage.querySelectorAll('button').forEach(b => b.disabled = true);
+            }
+          };
+          document.getElementById('hl-hi').onclick = () => go(true);
+          document.getElementById('hl-lo').onclick = () => go(false);
+        };
+        draw();
+      }
+      else if (g.type === 'odd') {
+        const total = 25, oddIdx = Math.floor(Math.random() * total);
+        stage.innerHTML = `<div class="odd-grid" id="odd-grid"></div>`;
+        const grid = document.getElementById('odd-grid');
+        for (let i = 0; i < total; i++) {
+          const b = document.createElement('button');
+          b.className = 'odd-btn'; b.textContent = i === oddIdx ? g.odd : g.main;
+          b.onclick = () => {
+            if (i === oddIdx) { grid.querySelectorAll('button').forEach(x => x.disabled = true); addWin(g, msg, '🎉 Mata elang!'); }
+            else { beep(220, 0.12, 'sawtooth'); setMsg(msg, 'Bukan yang itu! Teliti lagi.', 'err'); }
+          };
+          grid.appendChild(b);
+        }
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
